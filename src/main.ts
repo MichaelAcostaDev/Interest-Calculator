@@ -1,26 +1,14 @@
+import {
+  calculate,
+  type Calculation,
+  type GrowthPoint,
+  type InvestmentInput,
+  type TimeUnit,
+} from "./calculator.js";
+
 type Mode = "simple" | "compound";
 type ChartView = "growth" | "interest" | "comparison";
 type Lang = "en" | "es";
-type TimeUnit = "years" | "months";
-interface InvestmentInput {
-  principal: number;
-  rate: number;
-  time: number;
-  timeUnit: TimeUnit;
-  frequency: number;
-}
-interface GrowthPoint {
-  period: number;
-  starting: number;
-  interest: number;
-  ending: number;
-}
-interface Calculation {
-  finalAmount: number;
-  interest: number;
-  growth: number;
-  points: GrowthPoint[];
-}
 interface Translation {
   [key: string]: string;
 }
@@ -211,17 +199,17 @@ function applyTranslations(): void {
       if (labels[i]) labels[i].textContent = value;
     },
   );
-  const unit = $("#time-unit");
+  const unit = $<HTMLSelectElement>("#time-unit");
   unit.options[0].text = t("years");
   unit.options[1].text = t("months");
   const frequencies =
     lang === "es"
       ? ["Anual", "Semestral", "Trimestral", "Mensual", "Diaria"]
       : ["Annually", "Semi-annually", "Quarterly", "Monthly", "Daily"];
-  Array.from($("#frequency").options).forEach((option, i) => {
+  Array.from($<HTMLSelectElement>("#frequency").options).forEach((option, i) => {
     option.text = frequencies[i];
   });
-  const options = $("#chart-view").options;
+  const options = $<HTMLSelectElement>("#chart-view").options;
   options[0].text = t("growthTime");
   options[1].text = t("interestView");
   options[2].text = t("comparison");
@@ -231,58 +219,15 @@ function applyTranslations(): void {
   });
 }
 function readInput(): InvestmentInput {
-  const principal = Number($("#principal").value) || 0;
-  const rate = (Number($("#rate").value) || 0) / 100;
-  const raw = Number($("#time").value) || 0;
+  const principal = Number($<HTMLInputElement>("#principal").value) || 0;
+  const rate = (Number($<HTMLInputElement>("#rate").value) || 0) / 100;
+  const raw = Number($<HTMLInputElement>("#time").value) || 0;
   return {
     principal,
     rate,
-    time: $("#time-unit").value === "months" ? raw / 12 : raw,
-    timeUnit: $("#time-unit").value as TimeUnit,
-    frequency: Number($("#frequency").value) || 1,
-  };
-}
-function periodCount(input: InvestmentInput): number {
-  return Math.max(
-    1,
-    Math.ceil(input.timeUnit === "months" ? input.time * 12 : input.time),
-  );
-}
-function calculate(input: InvestmentInput, compound: boolean): Calculation {
-  const count = periodCount(input);
-  const points: GrowthPoint[] = [
-    {
-      period: 0,
-      starting: input.principal,
-      interest: 0,
-      ending: input.principal,
-    },
-  ];
-  for (let p = 1; p <= count; p += 1) {
-    const years = input.timeUnit === "months" ? p / 12 : p;
-    const ending = compound
-      ? input.principal *
-        Math.pow(
-          1 + input.rate / input.frequency,
-          input.frequency * Math.min(years, input.time),
-        )
-      : input.principal * (1 + input.rate * Math.min(years, input.time));
-    points.push({
-      period: p,
-      starting: points[p - 1].ending,
-      interest: ending - points[p - 1].ending,
-      ending,
-    });
-  }
-  const finalAmount = compound
-    ? input.principal *
-      Math.pow(1 + input.rate / input.frequency, input.frequency * input.time)
-    : input.principal * (1 + input.rate * input.time);
-  return {
-    finalAmount,
-    interest: finalAmount - input.principal,
-    growth: input.principal ? (finalAmount / input.principal - 1) * 100 : 0,
-    points,
+    time: $<HTMLSelectElement>("#time-unit").value === "months" ? raw / 12 : raw,
+    timeUnit: $<HTMLSelectElement>("#time-unit").value as TimeUnit,
+    frequency: Number($<HTMLSelectElement>("#frequency").value) || 1,
   };
 }
 function formatCurrency(value: number): string {
@@ -324,7 +269,7 @@ function drawChart(input: InvestmentInput, result: Calculation): void {
     pad = compact
       ? { left: 40, right: 6, top: 8, bottom: 22 }
       : { left: 58, right: 16, top: 18, bottom: 34 },
-    view = $("#chart-view").value as ChartView;
+    view = $<HTMLSelectElement>("#chart-view").value as ChartView;
   const simple = calculate(input, false);
   const compound = calculate(input, true);
   const series =
@@ -444,7 +389,7 @@ function updateTooltip(event: PointerEvent): void {
     tooltip = $("#chart-tooltip");
   if (!point) return;
   const label = `${input.timeUnit === "months" ? t("month") : t("year")} ${point.period}`,
-    view = $("#chart-view").value as ChartView;
+    view = $<HTMLSelectElement>("#chart-view").value as ChartView;
   if (view === "comparison") {
     const simple = calculate(input, false).points[index];
     const compound = calculate(input, true).points[index];
