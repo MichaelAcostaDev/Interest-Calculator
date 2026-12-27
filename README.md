@@ -202,6 +202,40 @@ The project was intentionally built without a frontend framework.
 
 No React, Vue, Angular, Next.js or other frontend framework is required.
 
+## Financial Precision and Testing
+
+The formula module is tested against known simple-interest and compound-interest
+results, including:
+
+* A 0% interest rate
+* A principal of 0
+* A time period of 0
+* Monthly, quarterly and annual compounding
+* Negative, non-finite or otherwise invalid rates, periods and principals
+* Monetary rounding differences
+
+Run the test suite with:
+
+```bash
+npm install
+npm test
+```
+
+Build the browser bundle with:
+
+```bash
+npm run build
+```
+
+### Monetary rounding policy
+
+Calculations retain JavaScript floating-point precision internally. Values are
+displayed as currency with two decimal places using the browser locale and
+`Intl.NumberFormat`. The shared `roundMoney` helper rounds display values to
+two decimal places, using a positive `EPSILON` adjustment for decimal boundary
+cases. It does not alter the unrounded values used to calculate subsequent
+points. Non-finite display values are rendered as zero.
+
 ## 🧠 What I Practiced
 
 This project was also a practical exercise in building a complete frontend application without relying on a framework.
